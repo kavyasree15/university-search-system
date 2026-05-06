@@ -1,3 +1,10 @@
 package com.university.ingest.dto;
 
-public record IngestRequestRecord(String id, String title, String payload) {}
+public record IngestRequestRecord(
+    String title,
+    String universityName,
+    String content,
+    String location,
+    Double ranking,
+    String department
+) {}

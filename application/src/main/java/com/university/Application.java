@@ -5,7 +5,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
-@SpringBootApplication(scanBasePackages = "com.university")
+@SpringBootApplication(
+    scanBasePackages = "com.university",
+    exclude = {net.devh.boot.grpc.server.autoconfigure.GrpcServerSecurityAutoConfiguration.class}
+)
 @EnableJpaRepositories(basePackages = "com.university")
 @EntityScan(basePackages = "com.university")
 public class Application {

@@ -1,12 +1,48 @@
 package com.university.abusedetection.grpc;
-import com.university.abusedetection.service.AbusedetectionService;
+
+import com.university.abusedetection.service.AbuseDetectionService;
+import com.university.grpc.AbuseCheckRequest;
+import com.university.grpc.AbuseCheckResponse;
+import com.university.grpc.AbuseDetectionServiceGrpc;
+import com.university.grpc.FlagRequest;
+import com.university.grpc.PatternRequest;
+import com.university.grpc.PatternResponse;
+import com.university.grpc.ReportRequest;
+import com.university.grpc.ReportResponse;
+import com.university.grpc.StatusResponse;
+import io.grpc.stub.StreamObserver;
 import net.devh.boot.grpc.server.service.GrpcService;
+
 @GrpcService
-public class AbuseDetectionServiceImpl extends com.university.grpc.AbuseDetectionServiceGrpc.AbuseDetectionServiceImplBase {
-    private final AbusedetectionService service;
-    public AbuseDetectionServiceImpl(AbusedetectionService service) { this.service = service; }
-        @Override public void detectSearchAbuse(com.university.grpc.AbuseCheckRequest request, io.grpc.stub.StreamObserver<com.university.grpc.AbuseCheckResponse> responseObserver) { responseObserver.onNext(com.university.grpc.AbuseCheckResponse.newBuilder().build()); responseObserver.onCompleted(); }
-    @Override public void analyzeQueryPatterns(com.university.grpc.PatternRequest request, io.grpc.stub.StreamObserver<com.university.grpc.PatternResponse> responseObserver) { responseObserver.onNext(com.university.grpc.PatternResponse.newBuilder().build()); responseObserver.onCompleted(); }
-    @Override public void flagSuspiciousUsers(com.university.grpc.FlagRequest request, io.grpc.stub.StreamObserver<com.university.grpc.StatusResponse> responseObserver) { responseObserver.onNext(com.university.grpc.StatusResponse.newBuilder().setSuccess(true).build()); responseObserver.onCompleted(); }
-    @Override public void getFraudReports(com.university.grpc.ReportRequest request, io.grpc.stub.StreamObserver<com.university.grpc.ReportResponse> responseObserver) { responseObserver.onNext(com.university.grpc.ReportResponse.newBuilder().build()); responseObserver.onCompleted(); }
+public class AbuseDetectionServiceImpl extends AbuseDetectionServiceGrpc.AbuseDetectionServiceImplBase {
+    
+    private final AbuseDetectionService service;
+
+    public AbuseDetectionServiceImpl(AbuseDetectionService service) {
+        this.service = service;
+    }
+
+    @Override
+    public void detectSearchAbuse(AbuseCheckRequest request, StreamObserver<AbuseCheckResponse> responseObserver) {
+        responseObserver.onNext(AbuseCheckResponse.newBuilder().build());
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void analyzeQueryPatterns(PatternRequest request, StreamObserver<PatternResponse> responseObserver) {
+        responseObserver.onNext(PatternResponse.newBuilder().build());
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void flagSuspiciousUsers(FlagRequest request, StreamObserver<StatusResponse> responseObserver) {
+        responseObserver.onNext(StatusResponse.newBuilder().setSuccess(true).build());
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void getFraudReports(ReportRequest request, StreamObserver<ReportResponse> responseObserver) {
+        responseObserver.onNext(ReportResponse.newBuilder().build());
+        responseObserver.onCompleted();
+    }
 }

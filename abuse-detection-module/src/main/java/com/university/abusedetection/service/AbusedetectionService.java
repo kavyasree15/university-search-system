@@ -1,11 +1,16 @@
 package com.university.abusedetection.service;
-import com.university.abusedetection.repository.AbusedetectionRepository;
-import com.university.abusedetection.entity.AbusedetectionEntity;
-import com.university.abusedetection.dto.*;
+
 import org.springframework.stereotype.Service;
+
 @Service
-public class AbusedetectionService {
-    private final AbusedetectionRepository repository;
-    public AbusedetectionService(AbusedetectionRepository repository) { this.repository = repository; }
-        public boolean isAbusive(AbuseRecord record) { return false; }
+public class AbuseDetectionService {
+
+    public boolean isAbusive(String query) {
+        // Simple Rule: If query is longer than 50 chars, mark as suspicious/abusive
+        if (query != null && query.length() > 50) {
+            System.err.println("🚨 ABUSE DETECTED: Query is too long! (" + query.length() + " chars)");
+            return true;
+        }
+        return false;
+    }
 }

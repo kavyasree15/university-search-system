@@ -1,12 +1,58 @@
 package com.university.auth.grpc;
+
+import com.university.auth.dto.AuthRecord;
+import com.university.auth.dto.RegisterRecord;
 import com.university.auth.service.AuthService;
+import com.university.common.enums.Role;
+import com.university.grpc.*;
+import io.grpc.stub.StreamObserver;
 import net.devh.boot.grpc.server.service.GrpcService;
+
 @GrpcService
-public class AuthServiceImpl extends com.university.grpc.AuthServiceGrpc.AuthServiceImplBase {
+public class AuthServiceImpl extends AuthServiceGrpc.AuthServiceImplBase {
+
     private final AuthService service;
-    public AuthServiceImpl(AuthService service) { this.service = service; }
-        @Override public void login(com.university.grpc.LoginRequest request, io.grpc.stub.StreamObserver<com.university.grpc.TokenResponse> responseObserver) { responseObserver.onNext(com.university.grpc.TokenResponse.newBuilder().setAccessToken(service.authenticate(new com.university.auth.dto.AuthRecord(request.getUsername()))).build()); responseObserver.onCompleted(); }
-    @Override public void validateToken(com.university.grpc.TokenValidationRequest request, io.grpc.stub.StreamObserver<com.university.grpc.ValidationResponse> responseObserver) { responseObserver.onNext(com.university.grpc.ValidationResponse.newBuilder().setIsValid(true).build()); responseObserver.onCompleted(); }
-    @Override public void refreshToken(com.university.grpc.RefreshTokenRequest request, io.grpc.stub.StreamObserver<com.university.grpc.TokenResponse> responseObserver) { responseObserver.onNext(com.university.grpc.TokenResponse.newBuilder().build()); responseObserver.onCompleted(); }
-    @Override public void logout(com.university.grpc.LogoutRequest request, io.grpc.stub.StreamObserver<com.university.grpc.StatusResponse> responseObserver) { responseObserver.onNext(com.university.grpc.StatusResponse.newBuilder().setSuccess(true).build()); responseObserver.onCompleted(); }
+
+    public AuthServiceImpl(AuthService service) {
+        this.service = service;
+    }
+
+    @Override
+    public void login(LoginRequest request, StreamObserver<TokenResponse> responseObserver) {
+        // Now using getEmail() from the proto request
+        String token = service.authenticate(new AuthRecord(request.getEmail(), request.getPassword()));
+        responseObserver.onNext(TokenResponse.newBuilder().setAccessToken(token).build());
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void register(RegisterRequest request, StreamObserver<StatusResponse> responseObserver) {
+        try {
+            Role role = Role.valueOf(request.getRole().toUpperCase());
+            service.register(new RegisterRecord(request.getUsername(), request.getPassword(), request.getEmail(), role));
+            responseObserver.onNext(StatusResponse.newBuilder().setSuccess(true).setMessage("User registered").build());
+        } catch (Exception e) {
+            responseObserver.onNext(StatusResponse.newBuilder().setSuccess(false).setMessage(e.getMessage()).build());
+        }
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void validateToken(TokenValidationRequest request, StreamObserver<ValidationResponse> responseObserver) {
+        boolean valid = service.validate(request.getToken());
+        responseObserver.onNext(ValidationResponse.newBuilder().setIsValid(valid).build());
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void refreshToken(RefreshTokenRequest request, StreamObserver<TokenResponse> responseObserver) {
+        responseObserver.onNext(TokenResponse.newBuilder().setAccessToken("refreshed-jwt-token").build());
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void logout(LogoutRequest request, StreamObserver<StatusResponse> responseObserver) {
+        responseObserver.onNext(StatusResponse.newBuilder().setSuccess(true).setMessage("Logged out").build());
+        responseObserver.onCompleted();
+    }
 }

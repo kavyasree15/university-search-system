@@ -29,7 +29,12 @@ service IngestService {
 }
 
 message IngestRequest {
-    string payload_json = 1;
+    string title = 1;
+    string university = 2;
+    string content = 3;
+    string location = 4;
+    double ranking = 5;
+    string department = 6;
 }
 
 message UpdateRequest {
@@ -64,7 +69,8 @@ message AdvancedSearchRequest {
 
 message FilterRequest {
     string query = 1;
-    map<string, string> filters = 2;
+    string department = 2;
+    string location = 3;
 }
 
 message PaginationRequest {
@@ -78,12 +84,22 @@ message SearchIdRequest {
 }
 
 message SearchResponse {
-    repeated string results = 1;
+    repeated DocumentResponse results = 1;
     int32 total_hits = 2;
 }
 
+message DocumentResponse {
+    string id = 1;
+    string title = 2;
+    string university = 3;
+    string content = 4;
+    string location = 5;
+    double ranking = 6;
+    string department = 7;
+}
+
 message SearchDetailResponse {
-    string document_json = 1;
+    DocumentResponse document = 1;
 }
 
 // ==========================================
@@ -148,7 +164,8 @@ message CombineFilterRequest {
 }
 
 message FilterResponse {
-    repeated string filtered_results = 1;
+    repeated DocumentResponse results = 1;
+    int32 total_hits = 2;
 }
 
 // ==========================================
@@ -180,7 +197,7 @@ message PersonalizedResultRequest {
 }
 
 message RecommendationResponse {
-    repeated string recommended_ids = 1;
+    repeated DocumentResponse results = 1;
 }
 
 // ==========================================
@@ -376,14 +393,22 @@ message ReportResponse {
 // ==========================================
 service AuthService {
     rpc Login(LoginRequest) returns (TokenResponse);
+    rpc Register(RegisterRequest) returns (StatusResponse);
     rpc ValidateToken(TokenValidationRequest) returns (ValidationResponse);
     rpc RefreshToken(RefreshTokenRequest) returns (TokenResponse);
     rpc Logout(LogoutRequest) returns (StatusResponse);
 }
 
 message LoginRequest {
+    string email = 1;
+    string password = 2;
+}
+
+message RegisterRequest {
     string username = 1;
     string password = 2;
+    string email = 3;
+    string role = 4;
 }
 
 message TokenValidationRequest {
